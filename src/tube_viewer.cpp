@@ -223,7 +223,7 @@ void Tube_viewer::paint()
     }
     if (ImGui::CollapsingHeader("Operations"))
     {
-        if (ImGui::Checkbox("Modify thickness", &modifyThickness))
+        if (ImGui::Checkbox("Burgers' equation (thickness flow)", &modifyThickness))
         {
             filament.setModifyThickness(modifyThickness);
         }
@@ -236,13 +236,13 @@ void Tube_viewer::paint()
         {
             filament.setAlpha(alpha);
         }
-        if (ImGui::Checkbox("Runge Kutta 4", &rungeKutta4))
+        if (ImGui::Checkbox("Biot-Savart (RK4)", &rungeKutta4))
         {
             euler = !rungeKutta4;
             filament.setRungeKutta4(rungeKutta4);
             filament.setEuler(euler);
         }
-        if (ImGui::Checkbox("Euler", &euler))
+        if (ImGui::Checkbox("Biot-Savart (Euler)", &euler))
         {
             rungeKutta4 = !euler;
             filament.setEuler(euler);
