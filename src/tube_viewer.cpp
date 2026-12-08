@@ -6,7 +6,7 @@
 #include <stdlib.h> /* srand, rand */
 #include <time.h>	/* time */
 #include <array>
-#include <GL/glew.h>
+#include "gl.h"
 #include <GLFW/glfw3.h>
 #include <math.h>
 #include "glmath.h"
@@ -345,7 +345,6 @@ void Tube_viewer::paint()
 	int display_w, display_h;
 	glfwGetFramebufferSize(window_, &display_w, &display_h);
 	glViewport(0, 0, display_w, display_h);
-	glfwSwapBuffers(window_);
 }
 //-----------------------------------------------------------------------------
 

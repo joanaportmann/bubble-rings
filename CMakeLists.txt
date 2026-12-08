@@ -12,21 +12,27 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/${CMAKE_INSTALL_LIBDIR})
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/${CMAKE_INSTALL_LIBDIR})
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/${CMAKE_INSTALL_BINDIR})
 
-include(cmake/googletest.cmake)
-fetch_googletest(
-    ${PROJECT_SOURCE_DIR}/cmake
-    ${PROJECT_BINARY_DIR}/googletest
-    )
+option(BUILD_TESTS "Build unit tests" ON)
+
+if(BUILD_TESTS)
+    include(cmake/googletest.cmake)
+    fetch_googletest(
+        ${PROJECT_SOURCE_DIR}/cmake
+        ${PROJECT_BINARY_DIR}/googletest
+        )
+endif()
 
 
 cmake_minimum_required(VERSION 3.9)
 
-add_compile_options(-fno-omit-frame-pointer) 
-add_compile_options(-fsanitize=address) 
-add_compile_options(-lasan)
+if(NOT WIN32)
+    add_compile_options(-fno-omit-frame-pointer)
+    add_compile_options(-fsanitize=address)
+    add_compile_options(-lasan)
 
-# # What we want: LDFLAGS="-fsanitize=address"
-link_libraries("-fsanitize=address") 
+    # # What we want: LDFLAGS="-fsanitize=address"
+    link_libraries("-fsanitize=address")
+endif()
 
 # set output paths
 set(PROJECT_BINARY_DIR ${CMAKE_CURRENT_BINARY_DIR})
@@ -81,7 +87,9 @@ include_directories(${CMAKE_SOURCE_DIR}/lib/lodePNG/)
 add_subdirectory(lib/lodePNG)
 #add_subdirectory(lib/eigen-3.3.7)
 add_subdirectory(src)
-add_subdirectory(test)
+if(BUILD_TESTS)
+    add_subdirectory(test)
+endif()
 
 # documentation
 find_package(Doxygen)
@@ -99,6 +107,8 @@ endif(DOXYGEN_FOUND)
 
 
 # Profiler gprof
-SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pg")
-SET(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -pg")
-SET(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -pg")
+if(NOT WIN32)
+    SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pg")
+    SET(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -pg")
+    SET(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -pg")
+endif()
