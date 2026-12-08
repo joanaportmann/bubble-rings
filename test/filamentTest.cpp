@@ -87,6 +87,16 @@ protected:
         filament.resampleCatmullRom(length);
     }
 
+    void resampleCatMullRomWithWeight(float length)
+    {
+        filament.resampleCatMullRomWithWeight(length);
+    }
+
+    double totalVolume()
+    {
+        return filament.totalVolume();
+    }
+
     vec3 catMullRom(float tension_, float alpha__, float k, vec3 P0, vec3 P1, vec3 P2, vec3 P3)
     {
         return filament.generalCatmullRom(tension_, alpha__, k, P0, P1, P2, P3);
@@ -765,11 +775,25 @@ TEST_F(FilamentTest, resampleSquareThicknessConstant)
 
 TEST_F(FilamentTest, catMullRom)
 {
-    vec3 result1 = catMullRom(0.0f, 0.0f, 0.0f, {0, 0, 0}, {1, 0, 0}, {2, 0, 0}, {3, 0, 0});
- cout << result1 << "\n";
-    vec3 result2 = catMullRom(0.0f, 0.0f, 1.0f, {0, 10, 0}, {1, 20, 0}, {2, 2, 0}, {3, 0, 0});
+    vec3 result1 = catMullRom(0.0f, 0.5f, 0.0f, {0, 0, 0}, {1, 0, 0}, {2, 0, 0}, {3, 0, 0});
+    vec3 result2 = catMullRom(0.0f, 0.5f, 1.0f, {0, 10, 0}, {1, 20, 0}, {2, 2, 0}, {3, 0, 0});
 
-    EXPECT_EQ(result1[0], 1);
+    for (int i = 0; i < 3; ++i)
+    {
+        EXPECT_NEAR(result1(i), vec3(1, 0, 0)(i), 1e-6);
+        EXPECT_NEAR(result2(i), vec3(2, 2, 0)(i), 1e-6);
+    }
+}
+
+TEST_F(FilamentTest, resampleCatMullRomWithWeightConservesVolume)
+{
+    Filament ring(0.12f, 4.0f, 20);
+    filament = ring;
+    const double volumeBefore = totalVolume();
+    resampleCatMullRomWithWeight(0.1f);
+    const double volumeAfter = totalVolume();
+    EXPECT_EQ(filament.getFilamentPoints().size(), 38);
+    EXPECT_NEAR(volumeAfter, volumeBefore, 1e-6);
 }
 
 // TEST_F(FilamentTest, CatmullRomResampleSquare)
